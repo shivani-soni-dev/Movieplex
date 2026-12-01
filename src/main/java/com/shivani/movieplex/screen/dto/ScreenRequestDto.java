@@ -1,0 +1,43 @@
+package com.shivani.movieplex.screen.dto;
+
+import com.shivani.movieplex.cinema.schema.Cinema;
+import com.shivani.movieplex.screen.Enum.ScreenType;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class ScreenRequestDto {
+
+    @NotBlank
+    private String name;
+
+    @NotNull
+    @Positive
+    @Column(nullable = false)
+    private Integer screenNumber;
+
+    @NotNull
+    @Positive
+    private Integer capacity;
+
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(nullable = false)
+    private ScreenType screenType;
+
+    @NotNull
+    @Column(nullable = false)
+    private Long cinemaId;
+
+    @NotNull
+    @Column(nullable = false)
+    private Boolean active=true;
+}

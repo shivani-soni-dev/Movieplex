@@ -1,4 +1,13 @@
 package com.shivani.movieplex.screen.repository;
 
-public class ScreenRepository {
+import com.shivani.movieplex.screen.dto.ScreenResponseDto;
+import com.shivani.movieplex.screen.schema.Screen;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ScreenRepository extends JpaRepository<Screen,Long> {
+    List<Screen> findByCinemaNameAndCinemaCity(String cinemaName, String cityName);
 }
