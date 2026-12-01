@@ -1,4 +1,4 @@
-package com.shivani.movieplex.util;
+package com.shivani.movieplex.common.entity;
 
 
 import jakarta.persistence.GeneratedValue;

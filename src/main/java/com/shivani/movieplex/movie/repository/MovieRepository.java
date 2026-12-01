@@ -1,6 +1,6 @@
-package com.shivani.movieplex.repository;
+package com.shivani.movieplex.movie.repository;
 
-import com.shivani.movieplex.schema.Movie;
+import com.shivani.movieplex.movie.schema.Movie;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

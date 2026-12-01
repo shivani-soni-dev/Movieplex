@@ -1,7 +1,7 @@
 
-package com.shivani.movieplex.dto;
+package com.shivani.movieplex.movie.dto;
 
-import com.shivani.movieplex.util.BaseEntity;
+import com.shivani.movieplex.common.entity.BaseEntity;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

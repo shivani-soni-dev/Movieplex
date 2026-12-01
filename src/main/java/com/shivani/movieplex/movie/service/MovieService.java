@@ -1,9 +1,9 @@
-package com.shivani.movieplex.service;
+package com.shivani.movieplex.movie.service;
 
-import com.shivani.movieplex.dto.MovieRequestDto;
-import com.shivani.movieplex.dto.MovieResponseDto;
-import com.shivani.movieplex.repository.MovieRepository;
-import com.shivani.movieplex.schema.Movie;
+import com.shivani.movieplex.movie.dto.MovieRequestDto;
+import com.shivani.movieplex.movie.dto.MovieResponseDto;
+import com.shivani.movieplex.movie.repository.MovieRepository;
+import com.shivani.movieplex.movie.schema.Movie;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

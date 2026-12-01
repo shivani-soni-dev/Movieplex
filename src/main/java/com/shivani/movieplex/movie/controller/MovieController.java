@@ -1,11 +1,9 @@
-package com.shivani.movieplex.controller;
+package com.shivani.movieplex.movie.controller;
 
-import com.shivani.movieplex.dto.MovieRequestDto;
-import com.shivani.movieplex.dto.MovieResponseDto;
-import com.shivani.movieplex.schema.Movie;
-import com.shivani.movieplex.service.MovieService;
+import com.shivani.movieplex.movie.dto.MovieRequestDto;
+import com.shivani.movieplex.movie.dto.MovieResponseDto;
+import com.shivani.movieplex.movie.service.MovieService;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

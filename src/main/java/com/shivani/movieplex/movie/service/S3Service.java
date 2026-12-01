@@ -1,4 +1,4 @@
-package com.shivani.movieplex.service;
+package com.shivani.movieplex.movie.service;
 
 
 import org.springframework.beans.factory.annotation.Value;

@@ -1,7 +1,7 @@
-package com.shivani.movieplex.schema;
+package com.shivani.movieplex.movie.schema;
 
 
-import com.shivani.movieplex.util.BaseEntity;
+import com.shivani.movieplex.common.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;

@@ -1,6 +1,6 @@
-package com.shivani.movieplex.controller;
+package com.shivani.movieplex.movie.controller;
 
-import com.shivani.movieplex.service.S3Service;
+import com.shivani.movieplex.movie.service.S3Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;

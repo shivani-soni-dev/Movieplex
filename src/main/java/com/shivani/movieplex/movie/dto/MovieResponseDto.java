@@ -1,4 +1,4 @@
-package com.shivani.movieplex.dto;
+package com.shivani.movieplex.movie.dto;
 
 import jakarta.persistence.Column;
 import jakarta.validation.constraints.DecimalMax;
