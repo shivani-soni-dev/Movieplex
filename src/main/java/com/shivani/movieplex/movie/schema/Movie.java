@@ -47,7 +47,10 @@ public class Movie extends BaseEntity {
 
     private Integer DurationMinutes;
 
-    private String posterUrl;
+    @Column(columnDefinition = "Text")
+    private String posterUrl; // Old field - temporary
 
+    @Column(length = 500)
+    private String posterKey; // New field - S3 object key
 
 }

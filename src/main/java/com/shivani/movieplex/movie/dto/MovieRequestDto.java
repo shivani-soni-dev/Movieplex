@@ -19,7 +19,7 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class MovieRequestDto extends BaseEntity {
+public class MovieRequestDto{
 
     @NotBlank(message = "Movie title is required")
     @Size(max = 150, message = "Title cannot exceed 150 characters")
@@ -52,6 +52,4 @@ public class MovieRequestDto extends BaseEntity {
     @Positive(message = "Duration must be greater than 0")
     private Integer durationMinutes;
 
-    @NotBlank(message = "Poster URL is required")
-    private String posterUrl;
 }

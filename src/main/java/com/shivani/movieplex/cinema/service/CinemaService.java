@@ -96,6 +96,7 @@ public class CinemaService {
     public void deleteCinema(Long id){
         Cinema cinema = findById(id);
         cinema.setDeletedAt(LocalDateTime.now());
+        cinemaRepository.save(cinema);
     }
 
 }

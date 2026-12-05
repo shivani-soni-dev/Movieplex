@@ -20,6 +20,6 @@ spring:
 
 aws:
   s3:
-    bucket: movieplex-movie-posters-2026-973414418621-ap-southeast-2-an
-    region: ap-southeast-2
+    bucket: movieplex-movie-posters-594079133992-ap-south-1-an
+    region: ap-south-1
 

@@ -4,6 +4,7 @@ import com.shivani.movieplex.screen.dto.ScreenRequestDto;
 import com.shivani.movieplex.screen.dto.ScreenResponseDto;
 
 import com.shivani.movieplex.screen.service.ScreenService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +27,7 @@ public class ScreenController {
 
     // add screens in bulk
     @PostMapping("/bulk")
-    public ResponseEntity<List<ScreenResponseDto>> addScreenInBulk(@RequestBody List<ScreenRequestDto> requestDtoList){
+    public ResponseEntity<List<ScreenResponseDto>> addScreenInBulk(@Valid @RequestBody List<ScreenRequestDto> requestDtoList){
         List<ScreenResponseDto> screen = screenService.addScreenInBulk(requestDtoList);
         return ResponseEntity.ok(screen);
     }
@@ -54,7 +55,7 @@ public class ScreenController {
 
     //update screen
     @PutMapping("/update-screen/{id}")
-    public ResponseEntity<ScreenResponseDto> updateScreen(@PathVariable Long id,@RequestBody ScreenRequestDto requestDto){
+    public ResponseEntity<ScreenResponseDto> updateScreen(@PathVariable Long id,@Valid @RequestBody ScreenRequestDto requestDto){
         ScreenResponseDto screen = screenService.updateScreen(id, requestDto);
         return ResponseEntity.ok(screen);
     }

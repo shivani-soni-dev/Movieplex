@@ -21,7 +21,7 @@ public class ScreenService {
     private final CinemaRepository cinemaRepository;
 
     // helper
-    private Screen findById(Long id){
+    public Screen findById(Long id){
         return screenRepository.findById(id).orElseThrow(()->new RuntimeException("Screen not with id: "+id));
 
     }

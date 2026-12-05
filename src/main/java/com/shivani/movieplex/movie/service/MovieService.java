@@ -16,6 +16,7 @@ import java.util.List;
 public class MovieService {
 
     private final MovieRepository movieRepository;
+    private final S3Service s3Service;
 
 
 //    Helper method
@@ -44,7 +45,11 @@ public class MovieService {
         response.setCertification(movie.getCertification());
         response.setRating(movie.getRating());
         response.setDurationMinutes(movie.getDurationMinutes());
-        response.setPosterUrl(movie.getPosterUrl());
+        response.setPosterUrl(
+                movie.getPosterKey() != null
+                        ? s3Service.getPosterUrl(movie.getPosterKey())
+                        : null
+        );
         response.setReleaseDate(movie.getReleaseDate());
         response.setTrending(movie.getTrending());
 
@@ -127,7 +132,6 @@ public class MovieService {
         movie.setLanguage(movieRequestDto.getLanguage());
         movie.setGenre(movieRequestDto.getGenre());
         movie.setTrending(movieRequestDto.getTrending());
-        movie.setPosterUrl(movieRequestDto.getPosterUrl());
         movie.setCertification(movieRequestDto.getCertification());
         movie.setReleaseDate(movieRequestDto.getReleaseDate());
         movie.setDurationMinutes(movieRequestDto.getDurationMinutes());
@@ -157,7 +161,6 @@ public class MovieService {
         existingMovie.setCertification(requestDto.getCertification());
         existingMovie.setReleaseDate(requestDto.getReleaseDate());
         existingMovie.setDurationMinutes(requestDto.getDurationMinutes());
-        existingMovie.setPosterUrl(requestDto.getPosterUrl());
         existingMovie.setTrending(requestDto.getTrending());
 
         Movie savedMovie = movieRepository.save(existingMovie);
