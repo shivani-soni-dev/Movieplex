@@ -2,6 +2,7 @@ package com.shivani.movieplex.cinema.dto;
 
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
+@Builder
 public class CinemaRequestDto {
 
     @Column(nullable = false,length = 100)

@@ -1,14 +1,16 @@
+
 package com.shivani.movieplex.seat.service;
 
-import com.shivani.movieplex.screen.repository.ScreenRepository;
 import com.shivani.movieplex.screen.schema.Screen;
 import com.shivani.movieplex.screen.service.ScreenService;
 import com.shivani.movieplex.seat.dto.SeatRequestDto;
 import com.shivani.movieplex.seat.dto.SeatResponseDto;
 import com.shivani.movieplex.seat.repository.SeatRepository;
 import com.shivani.movieplex.seat.schema.Seat;
+import com.shivani.movieplex.seat.schema.SeatType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,82 +22,143 @@ public class SeatService {
     private final SeatRepository seatRepository;
     private final ScreenService screenService;
 
-    //helper
+    // Helper
     private Seat findById(Long id) {
-        return seatRepository.findById(id).orElseThrow(()-> new RuntimeException("Seat not found with id: "+id));
-
+        return seatRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Seat not found with id: " + id));
     }
 
-    //add seat
-    public SeatResponseDto addSeat(SeatRequestDto requestDto){
-        Screen screen = screenService.findById(requestDto.getScreenId());  // extracting from helper -> screen service
+    // Add seat
+    public SeatResponseDto addSeat(SeatRequestDto requestDto) {
+
+        Screen screen = screenService.findById(requestDto.getScreenId());
 
         Seat seat = new Seat();
-        seat.setName(requestDto.getName());
+        seat.setRowLabel(requestDto.getRowLabel().trim().toUpperCase());
         seat.setSeatNumber(requestDto.getSeatNumber());
         seat.setSeatType(requestDto.getSeatType());
-        seat.setBooked(requestDto.getBooked());
         seat.setScreen(screen);
 
         Seat savedSeat = seatRepository.save(seat);
 
-        return mapToResposnse(savedSeat);
+        return mapToResponse(savedSeat);
     }
 
-    // ad seat in bulk
-    public List<SeatResponseDto> addSeatInBulk(List<SeatRequestDto> requestDto){
-        return requestDto.stream().map(this::addSeat).toList();
+    // Add seats in bulk
+    @Transactional
+    public List<SeatResponseDto> addSeatInBulk(
+            List<SeatRequestDto> requestDtos) {
+
+        return requestDtos.stream()
+                .map(this::addSeat)
+                .toList();
     }
 
-    private SeatResponseDto mapToResposnse(Seat seat) {
+    // Entity to DTO mapping
+    private SeatResponseDto mapToResponse(Seat seat) {
 
         return SeatResponseDto.builder()
-                .name(seat.getName())
+                .id(seat.getId())
+                .rowLabel(seat.getRowLabel())
                 .seatNumber(seat.getSeatNumber())
                 .screenName(seat.getScreen().getName())
                 .seatType(seat.getSeatType())
-                .booked(seat.getBooked())
-                .screenId(seat.getId())
+                .screenId(seat.getScreen().getId())
                 .build();
     }
 
-    // get seat by id
-    public SeatResponseDto getSeatById(Long id){
-        Seat seat = seatRepository.findById(id).orElseThrow(()-> new RuntimeException("seat not found with id: "+id));
-        return mapToResposnse(seat);
-
+    // Get seat by ID
+    public SeatResponseDto getSeatById(Long id) {
+        return mapToResponse(findById(id));
     }
 
-    //get all seats by screen
-    public List<SeatResponseDto> getAllSeatsByScreen(Long screenId){
-        List<Seat> seat = seatRepository.findByScreen(screenId);
-        return seat.stream().map(this::mapToResposnse).toList();
+    // Get all seats by screen
+    public List<SeatResponseDto> getAllSeatsByScreen(Long screenId) {
+
+        List<Seat> seats = seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(screenId);
+
+        return seats.stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
-    // update seat
-    public SeatResponseDto updateSeat(Long id, SeatRequestDto requestDto){
-        Seat seat  = seatRepository.findById(id).orElseThrow(()-> new RuntimeException("seat not found with id: "+id));
+    // Update seat
+    public SeatResponseDto updateSeat(Long id, SeatRequestDto requestDto) {
+
+        Seat seat = findById(id);
         Screen screen = screenService.findById(requestDto.getScreenId());
 
-        seat.setName(requestDto.getName());
+        seat.setRowLabel(requestDto.getRowLabel().trim().toUpperCase());
         seat.setScreen(screen);
-        seat.setBooked(requestDto.getBooked());
         seat.setSeatType(requestDto.getSeatType());
         seat.setSeatNumber(requestDto.getSeatNumber());
 
         Seat updatedSeat = seatRepository.save(seat);
 
-        return mapToResposnse(updatedSeat);
+        return mapToResponse(updatedSeat);
     }
 
-    // delete seat
-    public void deleteSeat(Long id){
+    // Delete seat (soft delete)
+    public void deleteSeat(Long id) {
+
         Seat seat = findById(id);
         seat.setDeletedAt(LocalDateTime.now());
-        seat.setBooked(false);
-        seatRepository.save(seat);
 
+        seatRepository.save(seat);
     }
 
 
+    @Transactional
+    public List<SeatResponseDto> generateSeatsForScreen(Long screenId) {
+
+        Screen screen = screenService.findById(screenId);
+
+        List<Seat> existingSeats =
+                seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(screenId);
+
+        if (!existingSeats.isEmpty()) {
+            throw new RuntimeException(
+                    "Seats already exist for this screen");
+        }
+
+        int capacity = screen.getCapacity();
+        int seatsPerRow = 16;
+
+        if (capacity % seatsPerRow != 0) {
+            throw new RuntimeException(
+                    "Screen capacity must be divisible by 16");
+        }
+
+        int totalRows = capacity / seatsPerRow;
+
+        List<Seat> seats = new java.util.ArrayList<>();
+
+        for (int row = 0; row < totalRows; row++) {
+
+            String rowLabel = String.valueOf((char) ('A' + row));
+
+            for (int seatNumber = 1;
+                 seatNumber <= seatsPerRow;
+                 seatNumber++) {
+
+                Seat seat = new Seat();
+
+                seat.setRowLabel(rowLabel);
+                seat.setSeatNumber(seatNumber);
+                seat.setSeatType(SeatType.REGULAR);
+                seat.setScreen(screen);
+
+                seats.add(seat);
+            }
+        }
+
+        List<Seat> savedSeats = seatRepository.saveAll(seats);
+
+        return savedSeats.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
 }
+

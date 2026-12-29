@@ -4,6 +4,7 @@ import com.shivani.movieplex.cinema.dto.CinemaRequestDto;
 import com.shivani.movieplex.cinema.dto.CinemaResponseDto;
 import com.shivani.movieplex.cinema.schema.Cinema;
 import com.shivani.movieplex.cinema.service.CinemaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,14 +21,14 @@ public class CinemaController {
 
     //add movie
     @PostMapping
-    public ResponseEntity<CinemaResponseDto> addmovie(CinemaRequestDto requestDto){
+    public ResponseEntity<CinemaResponseDto> addMovie(@Valid @RequestBody CinemaRequestDto requestDto){
         CinemaResponseDto cinema = cinemaService.addCinema(requestDto);
         return ResponseEntity.ok(cinema);
     }
 
     // add movie in bulk
     @PostMapping("/bulk")
-    public ResponseEntity<List<CinemaResponseDto>> addmovieInBulk(List<CinemaRequestDto> requestDto){
+    public ResponseEntity<List<CinemaResponseDto>> addMovieInBulk(@RequestBody List<@Valid CinemaRequestDto> requestDto){
         List<CinemaResponseDto> cinemas = cinemaService.addCinemaInBulk(requestDto);
         return ResponseEntity.ok(cinemas);
     }
@@ -41,21 +42,21 @@ public class CinemaController {
 
     // get cinema with id
     @GetMapping("{id}")
-    public ResponseEntity<CinemaResponseDto> getCinemaById(Long id){
+    public ResponseEntity<CinemaResponseDto> getCinemaById(@PathVariable Long id){
         CinemaResponseDto cinema = cinemaService.getCinemaById(id);
         return ResponseEntity.ok(cinema);
     }
 
     // get cinema by city
     @GetMapping("/city/{city}")
-    public ResponseEntity<List<CinemaResponseDto>> getCinemaByCity(String city){
+    public ResponseEntity<List<CinemaResponseDto>> getCinemaByCity(@RequestParam String city){
         List<CinemaResponseDto> cinemas = cinemaService.getCinemaByCity(city);
         return ResponseEntity.ok(cinemas);
     }
 
     // update cinema
     @PutMapping("{id}")
-    public ResponseEntity<CinemaResponseDto> updateCinema(Long id,CinemaRequestDto requestDto){
+    public ResponseEntity<CinemaResponseDto> updateCinema(@PathVariable Long id,@Valid @RequestBody CinemaRequestDto requestDto){
 
         CinemaResponseDto cinema = cinemaService.updateCinema(id,requestDto);
 
@@ -64,7 +65,7 @@ public class CinemaController {
 
     //delete cinema
     @DeleteMapping("{id}")
-    public ResponseEntity<String> deleteCinema(Long id){
+    public ResponseEntity<String> deleteCinema(@PathVariable Long id){
         cinemaService.deleteCinema(id);
         return ResponseEntity.ok("cinema deleted with id: "+id);
 

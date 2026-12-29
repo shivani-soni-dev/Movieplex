@@ -2,7 +2,6 @@ package com.shivani.movieplex.screen.service;
 
 import com.shivani.movieplex.cinema.repository.CinemaRepository;
 import com.shivani.movieplex.cinema.schema.Cinema;
-import com.shivani.movieplex.cinema.service.CinemaService;
 import com.shivani.movieplex.screen.dto.ScreenRequestDto;
 import com.shivani.movieplex.screen.dto.ScreenResponseDto;
 import com.shivani.movieplex.screen.repository.ScreenRepository;
@@ -22,7 +21,7 @@ public class ScreenService {
 
     // helper
     public Screen findById(Long id){
-        return screenRepository.findById(id).orElseThrow(()->new RuntimeException("Screen not with id: "+id));
+        return screenRepository.findById(id).orElseThrow(()->new RuntimeException("Screen not found with id: "+id));
 
     }
 
@@ -37,7 +36,11 @@ public class ScreenService {
         screen.setScreenType(requestDto.getScreenType());
         screen.setCapacity(requestDto.getCapacity());
         screen.setCinema(cinema);
-        screen.setActive(true);
+        screen.setActive(
+                requestDto.getActive() != null
+                        ? requestDto.getActive()
+                        : true
+        );
 
         Screen savedScreen = screenRepository.save(screen);
 
@@ -64,7 +67,7 @@ public class ScreenService {
 
     //get all screens
     public List<ScreenResponseDto> getAllScreen(){
-        List<Screen> screen = screenRepository.findAll();
+        List<Screen> screen = screenRepository.findByDeletedAtIsNull();
         return screen.stream().map(this:: mapToResponse).toList();
     }
 
@@ -76,7 +79,7 @@ public class ScreenService {
 
     //get screen by cinema
     public List<ScreenResponseDto> getScreenByCinemaByCity(String cinemaName, String cityName){
-        List<Screen> screens = screenRepository.findByCinemaNameAndCinemaCity(cinemaName,cityName);
+        List<Screen> screens = screenRepository.findByCinemaNameAndCinemaCityAndDeletedAtIsNull(cinemaName,cityName);
         return screens.stream().map(this::mapToResponse).toList();
     }
 

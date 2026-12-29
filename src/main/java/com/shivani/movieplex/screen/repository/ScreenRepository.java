@@ -9,5 +9,10 @@ import java.util.List;
 
 @Repository
 public interface ScreenRepository extends JpaRepository<Screen,Long> {
-    List<Screen> findByCinemaNameAndCinemaCity(String cinemaName, String cityName);
+    List<Screen> findByCinemaNameAndCinemaCityAndDeletedAtIsNull(
+            String cinemaName,
+            String cityName
+    );
+
+    List<Screen> findByDeletedAtIsNull();
 }

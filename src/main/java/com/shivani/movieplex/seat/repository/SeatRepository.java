@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface SeatRepository extends JpaRepository< Seat,Long> {
 
-    List<Seat> findByScreen(Long screenId);
+    List<Seat> findByScreen_IdOrderByRowLabelAscSeatNumberAsc(Long screenId);
 }

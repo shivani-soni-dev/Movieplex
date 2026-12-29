@@ -48,3 +48,16 @@ application-local.properties
 
 # Logs
 *.log
+
+
+# Frontend dependencies and build
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Additional local configuration
+application-local.yaml
+
+# OS files
+.DS_Store
+Thumbs.db

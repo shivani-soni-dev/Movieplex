@@ -7,35 +7,41 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
-@Table(name = "seats",uniqueConstraints = {@UniqueConstraint(columnNames = {"screen_id","seatNumber"})})
+
 @Entity
+@Table(
+        name = "seats",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_screen_row_seat",
+                        columnNames = {"screen_id", "row_label", "seat_number"}
+                )
+        }
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Seat extends BaseEntity {
 
     @NotBlank
-    @Column(nullable = false)
-    private String name;
+    @Column(name = "row_label", nullable = false)
+    private String rowLabel;
 
     @NotNull
     @Positive
-    @Column(nullable = false)
+    @Column(name = "seat_number", nullable = false)
     private Integer seatNumber;
 
     @NotNull
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "seat_type", nullable = false)
     private SeatType seatType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "screen_id", nullable = false)
     private Screen screen;
-
-    @NotNull
-    @Column(nullable = false)
-    private Boolean booked=false;
 }
+
