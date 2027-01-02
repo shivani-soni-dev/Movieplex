@@ -1,44 +1,79 @@
 
-import MovieCard from '../movie/MovieCard';
-import ViewAllLink from '../movie/ViewAllLink';
+import React from "react";
+import MovieCard from "../movie/MovieCard";
+import ViewAllLink from "../movie/ViewAllLink";
 
 function ComingSoon({ movies = [] }) {
 
-    const comingSoonMovies = movies.filter(
-        movie =>
-            movie.releaseDate &&
-            new Date(movie.releaseDate) > new Date()
-    );
+  // Show only 10 upcoming movies on the homepage.
+  const comingSoonMovies = movies
+    .filter(
+      (movie) =>
+        movie.releaseDate &&
+        new Date(movie.releaseDate) > new Date()
+    )
+    .slice(0, 10);
 
-    return (
-        <section className="px-6 md:px-12 py-12 bg-[#080F1E]">
+  return (
+    <section className="w-full py-8 bg-[#080F1E]">
 
-            <div className="mb-7">
-                <h2 className="text-2xl md:text-3xl font-bold text-white">
-                    Coming Soon
-                </h2>
+      {/* Section Heading */}
+      <div className="flex items-center justify-between
+        gap-4 mb-7">
 
-                <p className="text-gray-400 mt-2">
-                    Get ready for upcoming movies
-                </p>
-            </div>
+        <div>
+          <h2 className="text-2xl md:text-3xl
+            font-bold text-white">
+            Coming Soon
+          </h2>
 
-            <ViewAllLink to="/movies?category=coming-soon" />
+          <p className="text-gray-400 mt-2 text-sm md:text-base">
+            Get ready for upcoming movies
+          </p>
+        </div>
 
-            {comingSoonMovies.length === 0 ? (
-                <p className="text-gray-400">
-                    No upcoming movies available.
-                </p>
-            ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                    {comingSoonMovies.map(movie => (
-                        <MovieCard key={movie.id} movie={movie} />
-                    ))}
-                </div>
-            )}
+        <ViewAllLink to="/movies?category=coming-soon" />
 
-        </section>
-    );
+      </div>
+
+      {/* Independent Horizontal Scroll */}
+      {comingSoonMovies.length === 0 ? (
+
+        <div className="py-12 text-center">
+          <p className="text-gray-400">
+            No upcoming movies available.
+          </p>
+        </div>
+
+      ) : (
+
+        <div className="w-full overflow-x-auto
+          overflow-y-hidden pb-4
+          scrollbar-thin scrollbar-thumb-purple-500
+          scrollbar-track-transparent">
+
+          <div className="flex flex-nowrap gap-5">
+
+            {comingSoonMovies.map((movie) => (
+
+              <div
+                key={movie.id}
+                className="w-[160px] sm:w-[190px]
+                  md:w-[210px] flex-shrink-0"
+              >
+                <MovieCard movie={movie} />
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+      )}
+
+    </section>
+  );
 }
 
 export default ComingSoon;

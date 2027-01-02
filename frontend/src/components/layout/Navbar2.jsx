@@ -1,15 +1,55 @@
-import { Key } from 'lucide-react'
-import React from 'react'
+
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function Navbar2() {
-  return (
-    <div className='navbar2  bg-[#111A2D]  flex px-40 gap-15 pt-2 pb-2'>
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-        {['Movies','Cinemas','Coming Soon','Offers','Food','My Bookings'].map((item,index)=>(
-           <h1 key={index}  className='text-[#C5D0DE]'>  {item}</h1>
+  const links = [
+    { name: "Movies", path: "/movies" },
+    { name: "Cinemas", path: "/cinemas" },
+    { name: "Offers", path: "/offers" },
+    { name: "Food", path: "/food" },
+  ];
+
+  return (
+    <nav className="w-full bg-[#111A2D] border-b border-white/5">
+      <div className="flex items-center justify-center gap-6 md:gap-12 px-4 py-3 overflow-x-auto">
+
+        {links.map((item) => (
+          <Link
+            key={item.name}
+            to={item.path}
+            className="shrink-0 text-sm font-medium text-[#C5D0DE]
+              hover:text-[#A78BFA] transition-colors"
+          >
+            {item.name}
+          </Link>
         ))}
-    </div>
-  )
+
+        {user ? (
+          <Link
+            to="/my-bookings"
+            className="shrink-0 text-sm font-semibold text-[#C5D0DE]
+              hover:text-[#A78BFA] transition-colors"
+          >
+            My Bookings
+          </Link>
+        ) : (
+          <button
+            onClick={() => navigate("/login")}
+            className="shrink-0 text-sm font-semibold text-[#C5D0DE]
+              hover:text-[#A78BFA] transition-colors"
+          >
+            Sign In
+          </button>
+        )}
+
+      </div>
+    </nav>
+  );
 }
 
-export default Navbar2
+export default Navbar2;

@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useCity } from "../../context/CityContext";
 
 import {
   CalendarDays,
@@ -12,21 +13,22 @@ import {
   Ticket,
 } from "lucide-react";
 
-import { getShowTimesByMovie, } from "../../services/ShowTimeService";
-import {getAllScreens } from "../../services/ScreenService";
+import { getShowTimesByMovie } from "../../services/ShowTimeService";
 
 import Navbar1 from "../layout/Navbar1";
 import Navbar2 from "../layout/Navbar2";
+
 function ShowTimeSelection() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Global selected city
+  const { selectedCity } = useCity();
 
   const selectedMovie = location.state?.movie;
 
   // States
   const [showtimes, setShowtimes] = useState([]);
-  const [screens, setScreens] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -35,7 +37,7 @@ function ShowTimeSelection() {
   const [selectedScreenId, setSelectedScreenId] = useState(null);
   const [selectedShowtime, setSelectedShowtime] = useState(null);
 
-  // Fetch showtimes and screens
+  // Fetch showtimes for selected movie
   useEffect(() => {
     const fetchBookingData = async () => {
       try {
@@ -46,13 +48,9 @@ function ShowTimeSelection() {
         setLoading(true);
         setError("");
 
-        const [showtimeData, screenData] = await Promise.all([
-          getShowTimesByMovie(selectedMovie.id),
-          getAllScreens(),
-        ]);
+        const showtimeData = await getShowTimesByMovie(selectedMovie.id);
 
         setShowtimes(showtimeData);
-        setScreens(screenData);
       } catch (err) {
         setError(err.message || "Unable to load booking details");
       } finally {
@@ -63,28 +61,32 @@ function ShowTimeSelection() {
     fetchBookingData();
   }, [selectedMovie?.id]);
 
-  // Map screen information with showtime information
+  // Reset selections whenever selected city changes
+  useEffect(() => {
+    setSelectedDate(null);
+    setSelectedScreenId(null);
+    setSelectedShowtime(null);
+    setStartIndex(0);
+  }, [selectedCity]);
+
+  // Filter showtimes using globally selected city
   const bookingData = useMemo(() => {
+    if (!selectedCity) return [];
+
     return showtimes
-      .map((showtime) => {
-        const screen = screens.find(
-          (item) => item.id === showtime.screenId
-        );
+      .filter((showtime) =>
+        showtime.cinemaCity?.trim().toLowerCase() ===
+        selectedCity.trim().toLowerCase()
+      )
+      .map((showtime) => ({
+        ...showtime,
+        city: showtime.cinemaCity,
+        cinemaName: showtime.cinemaName,
+        screenName: showtime.screenName,
+      }));
+  }, [showtimes, selectedCity]);
 
-        if (!screen) return null;
-
-        return {
-          ...showtime,
-          cinemaName: screen.cinemaName,
-          city: screen.city,
-          screenNumber: screen.screenNumber,
-          screenType: screen.screenType,
-        };
-      })
-      .filter(Boolean);
-  }, [showtimes, screens]);
-
-  // Unique available dates
+  // Unique available dates for selected city
   const dates = useMemo(() => {
     const uniqueDates = [
       ...new Set(bookingData.map((item) => item.showDate)),
@@ -93,7 +95,7 @@ function ShowTimeSelection() {
     return uniqueDates.sort();
   }, [bookingData]);
 
-  // Set initial date when data loads
+  // Set initial date when filtered data loads
   useEffect(() => {
     if (dates.length > 0 && !selectedDate) {
       setSelectedDate(dates[0]);
@@ -101,24 +103,25 @@ function ShowTimeSelection() {
   }, [dates, selectedDate]);
 
   // Filter showtimes by selected date
-  const dateShowtimes = bookingData.filter(
-    (item) => item.showDate === selectedDate
-  );
+  const dateShowtimes = useMemo(() => {
+    return bookingData.filter(
+      (item) => item.showDate === selectedDate
+    );
+  }, [bookingData, selectedDate]);
 
-  // Unique cinemas for selected date
+  // Unique screens for selected date and city
   const cinemas = useMemo(() => {
     const cinemaMap = new Map();
 
     dateShowtimes.forEach((item) => {
       const key = item.screenId;
 
-      // Keep each screen as a separate selectable option
-      if (!cinemaMap.has(item.screenId)) {
+      if (!cinemaMap.has(key)) {
         cinemaMap.set(key, {
           screenId: item.screenId,
           screenName: item.screenName,
           cinemaName: item.cinemaName,
-          city: item.city,
+          city: item.cinemaCity,
           screenNumber: item.screenNumber,
           screenType: item.screenType,
         });
@@ -181,6 +184,7 @@ function ShowTimeSelection() {
         cinema: selectedScreen,
         screen: selectedScreen,
         showtime: selectedShowtime,
+        selectedCity,
       },
     });
   };
@@ -235,7 +239,6 @@ function ShowTimeSelection() {
 
   return (
     <div className="min-h-screen bg-[#080F1E] text-white">
-    
 
       <Navbar1 />
       <Navbar2 />
@@ -281,9 +284,11 @@ function ShowTimeSelection() {
 
             <span>
               {selectedMovie.duration ||
-                (selectedMovie.durationMinutes
-                  ? `${selectedMovie.durationMinutes} min`
-                  : "")}
+                (selectedMovie.DurationMinutes
+                  ? `${selectedMovie.DurationMinutes} min`
+                  : selectedMovie.durationMinutes
+                    ? `${selectedMovie.durationMinutes} min`
+                    : "")}
             </span>
 
           </div>
@@ -317,9 +322,13 @@ function ShowTimeSelection() {
               </h2>
             </div>
 
-            {dates.length === 0 ? (
+            {!selectedCity ? (
               <p className="text-gray-400">
-                No dates available for this movie.
+                Please select a city first.
+              </p>
+            ) : dates.length === 0 ? (
+              <p className="text-gray-400">
+                No showtimes available for {selectedCity}.
               </p>
             ) : (
               <div className="flex items-center gap-2">
@@ -395,7 +404,7 @@ function ShowTimeSelection() {
 
             {cinemas.length === 0 ? (
               <p className="text-gray-400">
-                No screens available on this date.
+                No screens available in {selectedCity || "the selected city"} on this date.
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">

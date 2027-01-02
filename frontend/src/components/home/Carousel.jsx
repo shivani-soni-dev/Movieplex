@@ -1,162 +1,240 @@
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 function Carousel({ movies = [] }) {
 
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const navigate = useNavigate();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const navigate = useNavigate();
 
-    if (!movies.length) {
-        return null;
-    }
+  if (!movies.length) {
+    return null;
+  }
 
-    const currentMovie = movies[currentIndex];
+  const currentMovie = movies[currentIndex];
 
-    const nextSlide = () => {
-        setCurrentIndex((prev) =>
-            prev === movies.length - 1 ? 0 : prev + 1
-        );
-    };
+  const nextSlide = () => {
+    setCurrentIndex((prev) =>
+      prev === movies.length - 1 ? 0 : prev + 1
+    );
+  };
 
-    const previousSlide = () => {
-        setCurrentIndex((prev) =>
-            prev === 0 ? movies.length - 1 : prev - 1
-        );
-    };
+  const previousSlide = () => {
+    setCurrentIndex((prev) =>
+      prev === 0 ? movies.length - 1 : prev - 1
+    );
+  };
 
-    const formatDuration = (minutes) => {
-        if (!minutes) return '';
+  const formatDuration = (minutes) => {
+    if (!minutes) return "";
 
-        const hours = Math.floor(minutes / 60);
-        const remainingMinutes = minutes % 60;
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
 
-        return `${hours}h ${remainingMinutes}m`;
-    };
+    return `${hours}h ${remainingMinutes}m`;
+  };
 
-    return (
-        <section className="relative mx-auto my-6 max-w-[1500px] px-4">
+  return (
+    <section className="w-full flex justify-center
+      px-4 sm:px-6 lg:px-8 py-5 ">
 
-            <div className="relative h-[430px] md:h-[500px] overflow-hidden rounded-2xl bg-[#111C30]">
+      {/* Centered Carousel */}
+      <div className="relative w-full max-w-[1450px]
+        h-[430px] md:h-[500px]
+        overflow-hidden rounded-2xl
+        bg-[#111C30] ">
 
-                {/* Background poster */}
-                {currentMovie.posterUrl && (
-                    <img
-                        src={currentMovie.posterUrl}
-                        alt=""
-                        className="absolute inset-0 w-full h-full object-cover blur-sm scale-105 opacity-30"
-                    />
-                )}
+        {/* Background Poster */}
+        {currentMovie.posterUrl && (
+          <img
+            key={currentMovie.id}
+            src={currentMovie.posterUrl}
+            alt=""
+            className="absolute inset-0 w-full h-full
+              object-cover object-[center_20%] scale-105
+              blur-[1px] opacity-50
+              transition-opacity duration-500"
+          />
+        )}
 
-                {/* Dark overlay */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#080F1E] via-[#080F1E]/90 to-[#080F1E]/40" />
+        {/* Softer Dark Overlay */}
+        <div className="absolute inset-0
+          bg-gradient-to-r
+          from-[#080F1E]/70
+          via-[#080F1E]/50
+          to-[#080F1E]/25"
+        />
 
-                <div className="relative z-10 h-full flex items-center justify-between px-6 md:px-16">
+        {/* Additional Bottom Gradient */}
+        <div className="absolute inset-0
+          bg-gradient-to-t
+          from-[#080F1E]/45
+          via-transparent
+          to-transparent"
+        />
 
-                    {/* Movie information */}
-                    <div className="max-w-xl">
+        {/* Centered Content */}
+        <div className="relative z-10 h-full
+          max-w-6xl mx-auto
+          flex items-center justify-between
+          gap-8 px-6 md:px-12 lg:px-16">
 
-                        <span className="inline-block mb-5 px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-xs font-semibold uppercase tracking-widest">
-                            Featured Movie
-                        </span>
+          {/* Movie Information */}
+          <div className="flex-1 max-w-2xl">
 
-                        <h1 className="text-3xl md:text-6xl font-bold text-white">
-                            {currentMovie.title}
-                        </h1>
+            <span className="inline-block mb-5
+              px-4 py-2 rounded-full
+              bg-purple-500/25
+              border border-purple-300/20
+              text-purple-200 text-xs
+              font-semibold uppercase tracking-widest">
 
-                        <div className="flex flex-wrap gap-3 mt-5 text-sm text-gray-300">
+              Featured Movie
 
-                            {currentMovie.genre && (
-                                <span>{currentMovie.genre}</span>
-                            )}
+            </span>
 
-                            {currentMovie.language && (
-                                <span>• {currentMovie.language}</span>
-                            )}
+            <h1 className="text-3xl sm:text-4xl
+              md:text-6xl font-bold text-white
+              drop-shadow-lg">
 
-                            {currentMovie.durationMinutes && (
-                                <span>
-                                    • {formatDuration(currentMovie.durationMinutes)}
-                                </span>
-                            )}
+              {currentMovie.title}
 
-                        </div>
+            </h1>
 
-                        <p className="mt-5 text-gray-300 leading-7 line-clamp-3">
-                            {currentMovie.description}
-                        </p>
+            <div className="flex flex-wrap gap-3
+              mt-5 text-sm text-gray-200">
 
-                        <div className="flex gap-4 mt-8">
+              {currentMovie.genre && (
+                <span>{currentMovie.genre}</span>
+              )}
 
-                            <button
-                                onClick={() => navigate(`/movies/${currentMovie.id}`)}
-                                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold transition"
-                            >
-                                <Play size={18} />
-                                Book Tickets
-                            </button>
+              {currentMovie.language && (
+                <span>• {currentMovie.language}</span>
+              )}
 
-                            <button
-                                onClick={nextSlide}
-                                className="px-6 py-3 rounded-xl border border-white/20 text-white hover:bg-white/10 transition"
-                            >
-                                Explore Movies
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    {/* Movie poster */}
-                    {currentMovie.posterUrl && (
-                        <img
-                            src={currentMovie.posterUrl}
-                            alt={currentMovie.title}
-                            className="hidden md:block w-64 h-80 object-cover rounded-2xl shadow-2xl border border-white/10"
-                        />
-                    )}
-
-                </div>
-
-                {/* Carousel controls */}
-                <div className="absolute bottom-6 left-6 md:left-16 z-20 flex items-center gap-4">
-
-                    <button
-                        onClick={previousSlide}
-                        aria-label="Previous movie"
-                        className="p-2 rounded-full bg-white/10 text-white hover:bg-purple-600 transition"
-                    >
-                        <ChevronLeft size={22} />
-                    </button>
-
-                    {movies.map((movie, index) => (
-                        <button
-                            key={movie.id}
-                            onClick={() => setCurrentIndex(index)}
-                            aria-label={`Show ${movie.title}`}
-                            className={`h-2 rounded-full transition-all ${
-                                currentIndex === index
-                                    ? 'w-8 bg-[#D6AD60]'
-                                    : 'w-2 bg-white/40'
-                            }`}
-                        />
-                    ))}
-
-                    <button
-                        onClick={nextSlide}
-                        aria-label="Next movie"
-                        className="p-2 rounded-full bg-white/10 text-white hover:bg-purple-600 transition"
-                    >
-                        <ChevronRight size={22} />
-                    </button>
-
-                </div>
+              {currentMovie.durationMinutes && (
+                <span>
+                  • {formatDuration(currentMovie.durationMinutes)}
+                </span>
+              )}
 
             </div>
 
-        </section>
-    );
+            <p className="mt-5 text-gray-200
+              leading-7 line-clamp-3 max-w-xl">
+
+              {currentMovie.description}
+
+            </p>
+
+            {/* Buttons */}
+            <div className="flex flex-wrap gap-4 mt-8">
+
+              <button
+                onClick={() =>
+                  navigate(`/movies/${currentMovie.id}`)
+                }
+                className="flex items-center gap-2
+                  px-6 py-3 rounded-xl
+                  bg-purple-600 hover:bg-purple-500
+                  text-white font-semibold
+                  shadow-lg shadow-purple-900/30
+                  transition-all duration-300"
+              >
+
+                <Play size={18} />
+                Book Tickets
+
+              </button>
+
+              <button
+                onClick={nextSlide}
+                className="px-6 py-3 rounded-xl
+                  border border-white/30
+                  bg-white/5 text-white
+                  hover:bg-white/15
+                  transition-all duration-300"
+              >
+
+                Explore Movies
+
+              </button>
+
+            </div>
+
+          </div>
+
+          {/* Featured Movie Poster */}
+          {currentMovie.posterUrl && (
+            <div className="hidden md:flex
+              justify-center items-center
+              shrink-0">
+
+              <img
+                key={currentMovie.id}
+                src={currentMovie.posterUrl}
+                alt={currentMovie.title}
+                className="w-56 lg:w-64
+                  h-72 lg:h-80
+                  object-cover rounded-2xl
+                  shadow-2xl
+                  border border-white/20
+                  transition-all duration-500"
+              />
+
+            </div>
+          )}
+
+        </div>
+
+        {/* Carousel Controls */}
+        <div className="absolute bottom-6
+          left-6 md:left-12 lg:left-16
+          z-20 flex items-center gap-4">
+
+          <button
+            onClick={previousSlide}
+            aria-label="Previous movie"
+            className="p-2.5 rounded-full
+              bg-white/15 text-white
+              hover:bg-purple-600
+              transition"
+          >
+            <ChevronLeft size={22} />
+          </button>
+
+          {movies.map((movie, index) => (
+            <button
+              key={movie.id}
+              onClick={() => setCurrentIndex(index)}
+              aria-label={`Show ${movie.title}`}
+              className={`h-2 rounded-full
+                transition-all duration-300 ${
+                  currentIndex === index
+                    ? "w-8 bg-[#D6AD60]"
+                    : "w-2 bg-white/60 hover:bg-white"
+                }`}
+            />
+          ))}
+
+          <button
+            onClick={nextSlide}
+            aria-label="Next movie"
+            className="p-2.5 rounded-full
+              bg-white/15 text-white
+              hover:bg-purple-600
+              transition"
+          >
+            <ChevronRight size={22} />
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+  );
 }
 
 export default Carousel;

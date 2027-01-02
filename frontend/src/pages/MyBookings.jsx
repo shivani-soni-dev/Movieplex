@@ -7,18 +7,19 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { getBookingHistory } from "../services/bookingService";
 
 function MyBookings() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [bookings, setBookings] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const customerEmail = location.state?.customerEmail || "customer@example.com";
 
@@ -32,23 +33,28 @@ function MyBookings() {
   ];
 
   useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  if (!user?.email) {
+    navigate("/login", { replace: true });
+    return;
+  }
 
-        const data = await getBookingHistory(customerEmail, activeFilter);
-        setBookings(data);
-      } catch (error) {
-        setError("Unable to load your bookings.");
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchBookings = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-    fetchBookings();
-  }, [activeFilter, customerEmail]);
+      const data = await getBookingHistory(user.email, activeFilter);
+      setBookings(data);
+    } catch (error) {
+      setError("Unable to load your bookings.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchBookings();
+}, [activeFilter, user?.email, navigate]);
 
   const filteredBookings = bookings.filter((booking) =>
     booking.bookingReference
