@@ -111,10 +111,6 @@ Redis caching is implemented for movie fetching to reduce repeated database quer
 
 ## 🚀 Getting Started
 
-
-
-## 🚀 Getting Started
-
 ### Prerequisites
 
 Make sure you have the following installed:
