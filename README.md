@@ -125,13 +125,13 @@ Redis caching is implemented for movie fetching to reduce repeated database quer
 **Backend**
 
 ```bash
-git clone <BACKEND_REPOSITORY_URL>
+git clone https://github.com/shivani-soni-dev/Movieplex/tree/main/backend
 ```
 
 **Frontend**
 
 ```bash
-git clone <FRONTEND_REPOSITORY_URL>
+git clone https://github.com/shivani-soni-dev/Movieplex/tree/main/frontend
 ```
 
 ### 2. Configure the Backend
