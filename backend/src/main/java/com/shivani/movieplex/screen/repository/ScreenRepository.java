@@ -15,4 +15,6 @@ public interface ScreenRepository extends JpaRepository<Screen,Long> {
     );
 
     List<Screen> findByDeletedAtIsNull();
+
+    List<Screen> findByActiveTrueAndDeletedAtIsNull();
 }

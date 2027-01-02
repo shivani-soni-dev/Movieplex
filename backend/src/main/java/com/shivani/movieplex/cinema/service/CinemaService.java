@@ -99,4 +99,8 @@ public class CinemaService {
         cinemaRepository.save(cinema);
     }
 
+
+    public List<String> getAllCities() {
+        return cinemaRepository.findAllActiveCities();
+    }
 }

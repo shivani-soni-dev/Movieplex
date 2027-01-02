@@ -21,6 +21,10 @@ public class ShowTimeResponseDto {
 
     private String screenName;
 
+    private String cinemaName;
+
+    private String cinemaCity;
+
     private LocalDate showDate;
 
     private LocalTime startTime;

@@ -9,6 +9,7 @@ import com.shivani.movieplex.booking.repository.BookingSeatRepository;
 import com.shivani.movieplex.booking.schema.Booking;
 import com.shivani.movieplex.booking.schema.BookingSeat;
 import com.shivani.movieplex.booking.schema.BookingStatus;
+import com.shivani.movieplex.common.exception.SeatAlreadyBookedException;
 import com.shivani.movieplex.movie.service.S3Service;
 import com.shivani.movieplex.payment.repository.PaymentRepository;
 import com.shivani.movieplex.payment.schema.Payment;
@@ -19,8 +20,11 @@ import com.shivani.movieplex.showseat.schema.ShowSeat;
 import com.shivani.movieplex.showtime.repository.ShowTimeRepository;
 import com.shivani.movieplex.showtime.schema.ShowTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -54,6 +58,10 @@ public class BookingService {
                 .distinct()
                 .toList();
 
+        if (requestedSeatIds.isEmpty()) {
+            throw new RuntimeException("Please select at least one seat");
+        }
+
         // 3. Lock and fetch selected seats
         //seat locking is good
         List<ShowSeat> selectedSeats =
@@ -74,7 +82,7 @@ public class BookingService {
                 .anyMatch(seat -> Boolean.TRUE.equals(seat.getBooked()));
 
         if (alreadyBooked) {
-            throw new RuntimeException(
+            throw new SeatAlreadyBookedException(
                     "One or more selected seats are already booked"
             );
         }
@@ -99,7 +107,7 @@ public class BookingService {
         booking.setTotalSeats(selectedSeats.size());
         booking.setTotalAmount(totalAmount);
         booking.setStatus(BookingStatus.PENDING);
-        booking.setExpiresAt(LocalDateTime.now().plusMinutes(10));
+        booking.setExpiresAt(LocalDateTime.now().plusMinutes(3));
 
         Booking savedBooking = bookingRepository.save(booking);
 
@@ -215,6 +223,11 @@ public class BookingService {
                     "This booking cannot be cancelled");
         }
 
+        if (booking.getStatus() == BookingStatus.PENDING
+                && !booking.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new RuntimeException("Booking has expired");
+        }
+
         // Refund only for confirmed bookings
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
 
@@ -253,11 +266,20 @@ public class BookingService {
 
         showSeatRepository.saveAll(selectedSeats);
 
-        // Cancel booking
+        // Mark any pending payment attempts as failed
+        List<Payment> payments =
+                paymentRepository.findByBooking_Id(booking.getId());
+
+        payments.stream()
+                .filter(payment -> payment.getStatus() == PaymentStatus.PENDING)
+                .forEach(payment -> payment.setStatus(PaymentStatus.FAILED));
+
+        paymentRepository.saveAll(payments);
+
+       // Cancel booking
         booking.setStatus(BookingStatus.CANCELLED);
 
         bookingRepository.save(booking);
-
         return mapToResponse(booking, selectedSeats);
     }
 
@@ -318,4 +340,6 @@ public class BookingService {
 
         return bookingPdfService.generateTicket(booking);
     }
+
+
 }

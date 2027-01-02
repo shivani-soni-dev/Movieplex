@@ -3,6 +3,7 @@ package com.shivani.movieplex.seat.service;
 
 import com.shivani.movieplex.screen.schema.Screen;
 import com.shivani.movieplex.screen.service.ScreenService;
+import com.shivani.movieplex.screen.repository.ScreenRepository;
 import com.shivani.movieplex.seat.dto.SeatRequestDto;
 import com.shivani.movieplex.seat.dto.SeatResponseDto;
 import com.shivani.movieplex.seat.repository.SeatRepository;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,6 +23,7 @@ public class SeatService {
 
     private final SeatRepository seatRepository;
     private final ScreenService screenService;
+    private final ScreenRepository screenRepository;
 
     // Helper
     private Seat findById(Long id) {
@@ -40,15 +43,12 @@ public class SeatService {
         seat.setSeatType(requestDto.getSeatType());
         seat.setScreen(screen);
 
-        Seat savedSeat = seatRepository.save(seat);
-
-        return mapToResponse(savedSeat);
+        return mapToResponse(seatRepository.save(seat));
     }
 
     // Add seats in bulk
     @Transactional
-    public List<SeatResponseDto> addSeatInBulk(
-            List<SeatRequestDto> requestDtos) {
+    public List<SeatResponseDto> addSeatInBulk(List<SeatRequestDto> requestDtos) {
 
         return requestDtos.stream()
                 .map(this::addSeat)
@@ -76,9 +76,9 @@ public class SeatService {
     // Get all seats by screen
     public List<SeatResponseDto> getAllSeatsByScreen(Long screenId) {
 
-        List<Seat> seats = seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(screenId);
-
-        return seats.stream()
+        return seatRepository
+                .findByScreen_IdOrderByRowLabelAscSeatNumberAsc(screenId)
+                .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
@@ -94,9 +94,7 @@ public class SeatService {
         seat.setSeatType(requestDto.getSeatType());
         seat.setSeatNumber(requestDto.getSeatNumber());
 
-        Seat updatedSeat = seatRepository.save(seat);
-
-        return mapToResponse(updatedSeat);
+        return mapToResponse(seatRepository.save(seat));
     }
 
     // Delete seat (soft delete)
@@ -108,57 +106,137 @@ public class SeatService {
         seatRepository.save(seat);
     }
 
-
+    // Generate seats for one screen
     @Transactional
     public List<SeatResponseDto> generateSeatsForScreen(Long screenId) {
 
         Screen screen = screenService.findById(screenId);
 
+        return generateSeats(screen);
+    }
+
+    // Generate seats for all active screens
+    @Transactional
+    public List<SeatResponseDto> generateSeatsForAllScreens() {
+
+        List<Screen> screens =
+                screenRepository.findByActiveTrueAndDeletedAtIsNull();
+
+        List<SeatResponseDto> generatedSeats = new ArrayList<>();
+
+        for (Screen screen : screens) {
+
+            List<Seat> existingSeats =
+                    seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(
+                            screen.getId()
+                    );
+
+            // Skip screens that already have seats
+            if (!existingSeats.isEmpty()) {
+                continue;
+            }
+
+            generatedSeats.addAll(generateSeats(screen));
+        }
+
+        return generatedSeats;
+    }
+
+    // Dynamic auditorium-style seat generation
+    private List<SeatResponseDto> generateSeats(Screen screen) {
+
+        int capacity = screen.getCapacity();
+
+        if (capacity < 1 || capacity > 250) {
+            throw new RuntimeException(
+                    "Invalid capacity for screen ID: " + screen.getId()
+            );
+        }
+
         List<Seat> existingSeats =
-                seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(screenId);
+                seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(
+                        screen.getId()
+                );
 
         if (!existingSeats.isEmpty()) {
             throw new RuntimeException(
-                    "Seats already exist for this screen");
+                    "Seats already exist for screen ID: " + screen.getId()
+            );
         }
 
-        int capacity = screen.getCapacity();
-        int seatsPerRow = 16;
+        int totalRows = Math.max(6, (int) Math.ceil(capacity / 12.0));
 
-        if (capacity % seatsPerRow != 0) {
-            throw new RuntimeException(
-                    "Screen capacity must be divisible by 16");
+        double[] weights = new double[totalRows];
+        double totalWeight = 0;
+
+        for (int i = 0; i < totalRows; i++) {
+            weights[i] = 0.75 + (0.5 * i / (totalRows - 1));
+            totalWeight += weights[i];
         }
 
-        int totalRows = capacity / seatsPerRow;
+        int[] seatsPerRow = new int[totalRows];
+        double[] fractions = new double[totalRows];
 
-        List<Seat> seats = new java.util.ArrayList<>();
+        int assignedSeats = 0;
+
+        for (int i = 0; i < totalRows; i++) {
+
+            double exactSeats = capacity * weights[i] / totalWeight;
+
+            seatsPerRow[i] = (int) Math.floor(exactSeats);
+            fractions[i] = exactSeats - seatsPerRow[i];
+
+            assignedSeats += seatsPerRow[i];
+        }
+
+        while (assignedSeats < capacity) {
+
+            int bestRow = 0;
+
+            for (int i = 1; i < totalRows; i++) {
+                if (fractions[i] > fractions[bestRow]) {
+                    bestRow = i;
+                }
+            }
+
+            seatsPerRow[bestRow]++;
+            fractions[bestRow] = -1;
+            assignedSeats++;
+        }
+
+        List<Seat> newSeats = new ArrayList<>();
 
         for (int row = 0; row < totalRows; row++) {
 
             String rowLabel = String.valueOf((char) ('A' + row));
 
+            SeatType seatType;
+
+            if (row == totalRows - 1) {
+                seatType = SeatType.RECLINER;
+            } else if (row == totalRows - 2) {
+                seatType = SeatType.PREMIUM;
+            } else {
+                seatType = SeatType.REGULAR;
+            }
+
             for (int seatNumber = 1;
-                 seatNumber <= seatsPerRow;
+                 seatNumber <= seatsPerRow[row];
                  seatNumber++) {
 
                 Seat seat = new Seat();
-
                 seat.setRowLabel(rowLabel);
                 seat.setSeatNumber(seatNumber);
-                seat.setSeatType(SeatType.REGULAR);
+                seat.setSeatType(seatType);
                 seat.setScreen(screen);
 
-                seats.add(seat);
+                newSeats.add(seat);
             }
         }
 
-        List<Seat> savedSeats = seatRepository.saveAll(seats);
-
-        return savedSeats.stream()
+        return seatRepository.saveAll(newSeats)
+                .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
-
 }
-

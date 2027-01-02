@@ -32,26 +32,26 @@ public class ShowSeatService {
     }
 
 
+
     public void initializeSeatsForShowTime(ShowTime showTime) {
 
         Long showTimeId = showTime.getId();
         Long screenId = showTime.getScreen().getId();
-
-        System.out.println("ShowTime ID: " + showTimeId);
-        System.out.println("Screen ID: " + screenId);
 
         List<Seat> seats =
                 seatRepository.findByScreen_IdOrderByRowLabelAscSeatNumberAsc(
                         screenId
                 );
 
-        System.out.println("Physical seats found: " + seats.size());
+        List<ShowSeat> existingShowSeats =
+                showSeatRepository.findByShowTime_Id(showTimeId);
 
-        List<ShowSeat> showSeats = seats.stream()
-                .filter(seat -> !showSeatRepository
-                        .existsByShowTime_IdAndSeat_Id(
-                                showTimeId, seat.getId()
-                        ))
+        java.util.Set<Long> existingSeatIds = existingShowSeats.stream()
+                .map(showSeat -> showSeat.getSeat().getId())
+                .collect(java.util.stream.Collectors.toSet());
+
+        List<ShowSeat> newShowSeats = seats.stream()
+                .filter(seat -> !existingSeatIds.contains(seat.getId()))
                 .map(seat -> {
                     ShowSeat showSeat = new ShowSeat();
                     showSeat.setShowTime(showTime);
@@ -61,13 +61,9 @@ public class ShowSeatService {
                 })
                 .toList();
 
-        System.out.println("New ShowSeats to save: " + showSeats.size());
-
-        List<ShowSeat> savedSeats =
-                showSeatRepository.saveAll(showSeats);
-
-        System.out.println("ShowSeats saved: " + savedSeats.size());
+        showSeatRepository.saveAll(newShowSeats);
     }
+
 
 
 

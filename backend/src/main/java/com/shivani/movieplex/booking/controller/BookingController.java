@@ -92,9 +92,15 @@ public class BookingController {
                 .body(pdf);
     }
 
+    @PostMapping("/concurrent-bookings")
+    public ResponseEntity<BookingResponseDto> testConcurrentBooking(
+            @RequestBody BookingRequestDto request) {
 
+        BookingResponseDto response =
+                bookingService.createBooking(request);
 
-
+        return ResponseEntity.ok(response);
+    }
 
 
 }

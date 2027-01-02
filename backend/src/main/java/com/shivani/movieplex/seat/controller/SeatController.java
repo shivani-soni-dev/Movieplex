@@ -88,4 +88,14 @@ public class SeatController {
         return ResponseEntity.status(HttpStatus.CREATED).body(seats);
     }
 
+    // Generate seats for all screens according to their capacity
+    @PostMapping("/generate-all")
+    public ResponseEntity<List<SeatResponseDto>> generateSeatsForAllScreens() {
+
+        List<SeatResponseDto> seats =
+                seatService.generateSeatsForAllScreens();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(seats);
+    }
+
 }

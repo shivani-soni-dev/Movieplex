@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,14 +39,23 @@ public class PaymentService {
     public PaymentResponseDto initiatePayment(
             PaymentRequestDto requestDto) {
 
-        Booking booking = bookingRepository
+        Booking existingBooking = bookingRepository
                 .findByBookingReference(requestDto.bookingReference())
+                .orElseThrow(() ->
+                        new RuntimeException("Booking not found"));
+
+        Booking booking = bookingRepository
+                .findByIdForUpdate(existingBooking.getId())
                 .orElseThrow(() ->
                         new RuntimeException("Booking not found"));
 
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new RuntimeException(
                     "Payment can only be initiated for pending bookings");
+        }
+
+        if (!booking.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new RuntimeException("Booking has expired");
         }
 
 
@@ -107,6 +117,10 @@ public class PaymentService {
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new RuntimeException(
                     "Booking is not valid");
+        }
+
+        if (!booking.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new RuntimeException("Booking has expired");
         }
 
         payment.setStatus(PaymentStatus.SUCCESS);
@@ -236,6 +250,8 @@ public class PaymentService {
 
         return failPayment(transactionId);
     }
+
+
 
 
 }

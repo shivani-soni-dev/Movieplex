@@ -70,4 +70,11 @@ public class CinemaController {
         return ResponseEntity.ok("cinema deleted with id: "+id);
 
     }
+
+    @GetMapping("/cities")
+    public ResponseEntity<List<String>> getAllCities() {
+        return ResponseEntity.ok(cinemaService.getAllCities());
+    }
 }
+
+
