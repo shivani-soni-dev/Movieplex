@@ -141,22 +141,57 @@ Configure your database, Redis and AWS S3 credentials through environment variab
 Example configuration:
 
 ```properties
-server.port=8080
+server:
+  port: 8080
 
-spring.datasource.url=${DB_URL}
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
+spring:
+  profiles:
+    active: local-payment
 
-spring.data.redis.host=${REDIS_HOST}
-spring.data.redis.port=${REDIS_PORT}
+  application:
+    name: movieplex
 
-jwt.secret=${JWT_SECRET}
-jwt.expiration=${JWT_EXPIRATION}
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
-aws.s3.bucket-name=${AWS_S3_BUCKET}
-aws.region=${AWS_REGION}
-aws.access-key=${AWS_ACCESS_KEY}
-aws.secret-key=${AWS_SECRET_KEY}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+
+aws:
+  s3:
+    bucket: movieplex-movie-posters-594079133992-ap-south-1-an
+    region: ap-south-1
+
+movieplex:
+  showtime:
+    schedule-days: 15
+    opening-time: "10:00"
+    closing-time: "23:30"
+    cleaning-gap-minutes: 30
+
+
 ```
 
 Do not commit real credentials or secrets to GitHub.
