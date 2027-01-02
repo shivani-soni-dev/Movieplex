@@ -259,11 +259,34 @@ The frontend will be available at the local URL displayed by Vite, usually `http
 Add application screenshots here to demonstrate:
 
 - Home page
+<img width="1918" height="958" alt="image" src="https://github.com/user-attachments/assets/2f41f02e-025a-4037-b9ac-cbd04ebf75f0" />
+
 - Movie details
+
+  <img width="1919" height="971" alt="image" src="https://github.com/user-attachments/assets/df92046d-f165-437e-8f4e-34d75cf50436" />
+
 - Cinema and showtime selection
+
+<img width="1363" height="905" alt="image" src="https://github.com/user-attachments/assets/1f5dad5d-6390-43b4-9fad-228af8dd28d8" />
+
+
 - Seat selection
+  <img width="853" height="867" alt="image" src="https://github.com/user-attachments/assets/70fd234b-acad-4703-b42d-00b0298781c9" />
+
 - Booking details
+
+- <img width="600" height="657" alt="image" src="https://github.com/user-attachments/assets/d173fb58-0b52-4829-a82e-6d3570cc8f6b" />
+
+- <img width="637" height="647" alt="image" src="https://github.com/user-attachments/assets/4de7ff2b-c46c-425c-a766-ee7fe35ccffb" />
+
+- <img width="679" height="677" alt="image" src="https://github.com/user-attachments/assets/556a38b1-dde6-4317-a08e-7eadcda84ae1" />
+
+- <img width="1698" height="838" alt="image" src="https://github.com/user-attachments/assets/63518275-7423-48be-8ff9-6ed0a571eeec" />
+
 - PDF ticket
+
+  <img width="1099" height="819" alt="image" src="https://github.com/user-attachments/assets/e52d0df8-5c8b-46fd-ae34-a732546fde2b" />
+
 
 ## 🔮 Future Enhancements
 
