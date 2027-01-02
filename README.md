@@ -111,38 +111,36 @@ Redis caching is implemented for movie fetching to reduce repeated database quer
 
 ## 🚀 Getting Started
 
+
+
+## 🚀 Getting Started
+
 ### Prerequisites
+
+Make sure you have the following installed:
 
 - Java 17
 - Node.js and npm
 - PostgreSQL
 - Redis
-- Gradle
 - Git
 
-### 1. Clone the repositories
+### 1. Backend Setup
 
-**Backend**
+**Clone the Repository**
 
 ```bash
 git clone https://github.com/shivani-soni-dev/Movieplex.git
 cd Movieplex/backend
 ```
 
-**Frontend**
+**Configure Application Properties**
 
-```bash
-git clone https://github.com/shivani-soni-dev/Movieplex.git
-cd Movieplex/frontend
-```
+Configure your database, Redis and AWS S3 settings in your local application configuration.
 
-### 2. Configure the Backend
+Example `application-local-payment.yml`:
 
-Configure your database, Redis and AWS S3 credentials through environment variables or your local configuration.
-
-Example configuration:
-
-```properties
+```yaml
 server:
   port: 8080
 
@@ -192,39 +190,69 @@ movieplex:
     opening-time: "10:00"
     closing-time: "23:30"
     cleaning-gap-minutes: 30
-
-
 ```
 
-Do not commit real credentials or secrets to GitHub.
+Set the required environment variables:
 
-Run the backend:
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `JWT_SECRET`
+
+Configure AWS credentials securely using your AWS credentials profile or environment variables.
+
+**Run the Backend**
 
 ```bash
 ./gradlew bootRun
 ```
 
-### 3. Configure the Frontend
+The backend will start at `http://localhost:8080`.
 
-Install dependencies:
+### 2. Frontend Setup
+
+Open a new terminal.
+
+**Navigate to the Frontend Directory**
+
+If you have already cloned the repository, run:
+
+```bash
+cd Movieplex/frontend
+```
+
+Otherwise, clone the repository first:
+
+```bash
+git clone https://github.com/shivani-soni-dev/Movieplex.git
+cd Movieplex/frontend
+```
+
+**Install Dependencies**
 
 ```bash
 npm install
 ```
 
-Configure the backend API base URL in your frontend environment configuration.
+**Configure Environment Variables**
 
-Example:
+Create a `.env` file in the frontend root directory:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-Start the frontend:
+**Run the Frontend**
 
 ```bash
 npm run dev
 ```
+
+The frontend will be available at the local URL displayed by Vite, usually `http://localhost:5173`.
+
+---
+
+**Important:** Never commit database passwords, JWT secrets, AWS access keys or other credentials to GitHub. Add your local environment files to `.gitignore`.
 
 ## 📸 Screenshots
 
